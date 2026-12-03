@@ -1,0 +1,27 @@
+@'
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Frontend
+node_modules/
+dist/
+
+# Local data
+data/
+uploads/
+
+# Logs
+*.log
+'@ | Set-Content .gitignore -Encoding utf8
