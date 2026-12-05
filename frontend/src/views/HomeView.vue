@@ -18,15 +18,15 @@ async function checkBackend() {
     healthData.value = null
 
     if (error.response) {
-      errorMessage.value='后端返回错误：HTT${error.response.status}'
+      errorMessage.value='后端返回错误：HTTP${error.response.status}'
     }
 
-    else if (error.code == 'ECONNABORTEN') {
+    else if (error.code == 'ECONNABORTED') {
       errorMessage.value='请求超时，请检查后端服务'
     }
 
     else {
-      errorMessage.value='无法连接后端：${error.massage}'
+      errorMessage.value='无法连接后端：${error.message}'
     }
   console.error('请求失败:', error) 
   }

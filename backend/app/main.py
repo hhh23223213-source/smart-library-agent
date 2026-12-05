@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes import users
+
 
 app=FastAPI(
     title="智能图书馆管理系统API",
     description="基于Agent的智能图书推荐与管理系统",
-    version="0.1.0"
+    version="0.2.0"
 )
 
 # 跨域配置
@@ -17,26 +19,16 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=False,
-    allow_methods=[
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE",
-        "OPTIONS",
-    ],
-    allow_headers=[
-        "Accept",
-        "Content-Type",
-        "Authorization",
-    ],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
+app.include_router(users.router,prefix="/api/v1")
 
 @app.get("/")
 def root():
     return{
-        "message":"欢迎使用智能图书馆管理系统",
-        "status":"success"
+        "message":"智能图书馆管理系统 API 正常运行"
     }
 
 @app.get("/health")
@@ -46,11 +38,13 @@ def health_check():
         "service":"smart-library-api"
     }
 
-if __name__=="__main__":
-    import uvicorn
-    uvicorn.run(
-        app="main:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=True
-    )
+
+# uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# if __name__=="__main__":
+#     import uvicorn
+#     uvicorn.run(
+#         app="main:app",
+#         host="127.0.0.1",
+#         port=8000,
+#         reload=True
+#     )
