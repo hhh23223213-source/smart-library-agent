@@ -16,10 +16,11 @@ const submitting = ref(false)
 // 表单数据
 const form = ref({
   username: '',
+  password: '',
   real_name: '',
   email: '',
   phone: '',
-  role: 'reader'
+  role: 'reader',
 })
 
 // 获取用户列表
@@ -39,8 +40,8 @@ async function loadUsers() {
 
 // 创建用户
 async function handleCreateUser() {
-  if (!form.value.username || !form.value.real_name) {
-    ElMessage.warning('请填写用户名和真实姓名')
+  if (!form.value.username || !form.value.real_name|| !form.value.password) {
+    ElMessage.warning('请填写用户名、真实姓名和初始密码')
     return
   }
 
@@ -53,6 +54,7 @@ async function handleCreateUser() {
 
     form.value = {
       username: '',
+      password: '',
       real_name: '',
       email: '',
       phone: '',
@@ -90,6 +92,10 @@ onMounted(() => {
             v-model="form.username"
             placeholder="请输入用户名"
           />
+        </el-form-item>
+
+        <el-form-item label="初始密码">
+          <el-input v-model="form.password" type="password" show-password placeholder="至少 6 位" />
         </el-form-item>
 
         <el-form-item label="真实姓名">

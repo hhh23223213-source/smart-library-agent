@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段 3 · 用户认证与图书管理 · 手把手手册</title>
+<style>
+  :root{
+    --bg:#0d0d10; --panel:#141418; --panel2:#1b1b21; --line:#2a2a33;
+    --text:#e9e9ec; --muted:#9b9ba6; --accent:#7aa2f7; --accent2:#4d7ee8;
+    --green:#3fb950; --amber:#d29922; --red:#f85149;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px;line-height:1.75;
+  }
+  .layout{display:flex;max-width:1240px;margin:0 auto}
+  .side{
+    width:250px;flex:0 0 250px;position:sticky;top:0;align-self:flex-start;
+    height:100vh;overflow:auto;padding:28px 18px 60px;border-right:1px solid var(--line);
+  }
+  .side .logo{font-size:12px;letter-spacing:.18em;color:var(--muted);margin-bottom:6px}
+  .side .title{font-size:15px;font-weight:600;margin-bottom:20px;line-height:1.5}
+  .side a{
+    display:block;color:var(--muted);text-decoration:none;font-size:13px;
+    padding:6px 10px;border-radius:7px;margin-bottom:2px;
+  }
+  .side a:hover{background:var(--panel2);color:var(--text)}
+  .side .sub{padding-left:20px;font-size:12.5px}
+  .main{flex:1;min-width:0;padding:48px 56px 140px}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:600}
+  h2{font-size:23px;margin:64px 0 8px;font-weight:600;padding-left:14px;border-left:4px solid var(--accent);scroll-margin-top:24px}
+  h3{font-size:17px;margin:38px 0 10px;font-weight:600;color:#fff;scroll-margin-top:24px}
+  h4{font-size:14px;margin:24px 0 8px;font-weight:600;color:var(--accent)}
+  p{color:#c9c9d1;margin:10px 0}
+  .lead{color:var(--muted);font-size:14.5px}
+  ul,ol{color:#c9c9d1;padding-left:22px;margin:10px 0}
+  li{margin:5px 0}
+  strong{color:#fff;font-weight:600}
+  code.inl{font-family:var(--mono);font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#dfe2ea}
+  a{color:var(--accent)}
+  .path{
+    display:flex;align-items:center;gap:10px;background:var(--panel2);
+    border:1px dashed #3a3a46;border-radius:10px;padding:10px 14px;margin:14px 0 0;
+    font-family:var(--mono);font-size:13px;color:#dfe2ea;overflow:auto;
+  }
+  .path .tag{flex:0 0 auto;font-family:-apple-system,"Microsoft YaHei",sans-serif;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+  .code{background:#0a0a0d;border:1px solid var(--line);border-radius:12px;margin:10px 0 6px;overflow:hidden}
+  .code-head{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#111116;border-bottom:1px solid var(--line)}
+  .code-head .lang{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .copy{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:11.5px;border-radius:6px;padding:3px 10px;cursor:pointer}
+  .copy:hover{color:var(--text);border-color:#4a4a58}
+  pre{margin:0;padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:12.8px;line-height:1.65;color:#d7d9e0;tab-size:4}
+  pre code{font-family:var(--mono)}
+  .box{border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14px;border-left:3px solid}
+  .box .h{font-weight:600;font-size:13px;display:block;margin-bottom:4px;letter-spacing:.02em}
+  .ok{background:rgba(63,185,80,.08);border-color:var(--green)}
+  .ok .h{color:var(--green)}
+  .warn{background:rgba(210,153,34,.09);border-color:var(--amber)}
+  .warn .h{color:var(--amber)}
+  .err{background:rgba(248,81,73,.08);border-color:var(--red)}
+  .err .h{color:var(--red)}
+  .info{background:rgba(122,162,247,.08);border-color:var(--accent)}
+  .info .h{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:#fff;font-weight:600;font-size:13px}
+  td{color:#c9c9d1}
+  tr:nth-child(even) td{background:#101014}
+  .step{display:inline-block;font-size:11.5px;letter-spacing:.04em;color:var(--accent);border:1px solid rgba(122,162,247,.35);background:rgba(122,162,247,.08);border-radius:20px;padding:2px 10px;margin-right:8px;vertical-align:2px}
+  .kill{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 10px;margin-right:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .t{font-size:13px;color:var(--muted);margin-bottom:6px}
+  hr{border:none;border-top:1px solid var(--line);margin:34px 0}
+  .toc-num{color:var(--accent);font-family:var(--mono);font-size:12px;margin-right:6px}
+  @media (max-width:1080px){
+    .side{display:none}
+    .main{padding:32px 20px 100px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="side">
+  <div class="logo">SMART LIBRARY AGENT</div>
+  <div class="title">阶段 3<br>用户认证与图书管理</div>
+  <a href="#start"><span class="toc-num">00</span>本阶段目标与进度</a>
+  <a href="#check"><span class="toc-num">01</span>开工前 5 分钟检查</a>
+  <a href="#s32"><span class="toc-num">3.2</span>JWT 登录与身份认证</a>
+  <a class="sub" href="#s32-1">3.2.1 装依赖</a>
+  <a class="sub" href="#s32-2">3.2.2 令牌模型</a>
+  <a class="sub" href="#s32-3">3.2.3 哈希防御</a>
+  <a class="sub" href="#s32-4">3.2.4 身份依赖</a>
+  <a class="sub" href="#s32-5">3.2.5 登录与 me</a>
+  <a class="sub" href="#s32-6">3.2.6 测试与提交</a>
+  <a href="#s33"><span class="toc-num">3.3</span>角色权限控制</a>
+  <a href="#s34"><span class="toc-num">3.4</span>图书分类管理</a>
+  <a href="#s35"><span class="toc-num">3.5</span>图书与库存管理</a>
+  <a href="#s36"><span class="toc-num">3.6</span>Vue 前端与联调</a>
+  <a href="#accept"><span class="toc-num">99</span>验收清单与自测题</a>
+</aside>
+
+<main class="main">
+
+<h1>阶段 3 · 用户认证与图书管理</h1>
+<p class="lead">从「谁都能调接口」升级到「按身份、按角色做事的图书馆系统」。本手册按你要求的六步循环写：知识点 → 环境 → 代码 → 测试 → 排查 → Git。</p>
+
+<div class="grid2" style="margin-top:22px">
+  <div class="card">
+    <div class="t">当前状态</div>
+    <div>阶段 3.1 已完成：密码 argon2 哈希、注册接口、<code class="inl">password_hash</code> 迁移全部跑通（注册返回 <code class="inl">id: 8</code>、<code class="inl">role: reader</code>）。</div>
+  </div>
+  <div class="card">
+    <div class="t">这一阶段结束时你会得到</div>
+    <div>登录拿 JWT、前后端记住登录态、读者/管理员权限分离、图书分类与库存的可增删改查。</div>
+  </div>
+</div>
+
+<h2 id="start">00 · 本阶段目标与进度</h2>
+
+<p>你截图里的 10 项任务，对应到手册里的章节是这样：</p>
+
+<table>
+  <tr><th style="width:46%">你的任务</th><th style="width:18%">本章节</th><th>产出</th></tr>
+  <tr><td>1. 完善用户注册、修改、删除</td><td>3.1 ✅ / 3.3</td><td>注册已通；改/删接口在 3.3 之后补</td></tr>
+  <tr><td>2. 密码哈希加密与验证</td><td>3.1 ✅</td><td>argon2id 落库</td></tr>
+  <tr><td>3. JWT 登录认证</td><td><strong>3.2</strong></td><td><code class="inl">/auth/login</code> + <code class="inl">/auth/me</code></td></tr>
+  <tr><td>4. 普通读者 / 管理员权限控制</td><td><strong>3.3</strong></td><td><code class="inl">get_current_admin</code> 依赖</td></tr>
+  <tr><td>5. 图书分类表设计</td><td><strong>3.4</strong></td><td><code class="inl">categories</code> 表</td></tr>
+  <tr><td>6. 图书信息表设计</td><td><strong>3.5</strong></td><td><code class="inl">books</code> 表</td></tr>
+  <tr><td>7. 图书新增、查询、修改、删除</td><td><strong>3.5</strong></td><td><code class="inl">/books</code> 全套</td></tr>
+  <tr><td>8. 图书库存管理</td><td><strong>3.5</strong></td><td><code class="inl">book_copies</code> 表 + 库存聚合</td></tr>
+  <tr><td>9. Vue 用户管理与图书管理页面</td><td><strong>3.6</strong></td><td>登录页 + 3 个管理页</td></tr>
+  <tr><td>10. 前后端完整业务联调</td><td><strong>3.6</strong></td><td>拦截器 + 路由守卫</td></tr>
+</table>
+
+<div class="info box">
+  <span class="h">这阶段的节奏</span>
+  每个 3.x 都是一次完整的「知识点 → 命令 → 代码 → 测试 → 排查 → 提交」。<strong>做完一个再进下一个</strong>，报错就停下来发我，不要连着改三处再一起排查——那会让问题定位变成猜谜。
+</div>
+
+<h2 id="check">01 · 开工前 5 分钟检查</h2>
+
+<p>把这三条跑一遍，确认起点是干净的。全部在 <strong>PowerShell</strong> 里、<code class="inl">backend</code> 目录下执行。</p>
+
+<div class="path"><span class="tag">终端</span>cd D:\Projects\smart-library-agent\backend</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>.\.venv\Scripts\Activate.ps1
+python -V
+alembic current
+python -c "import multipart" ; echo "退出码: $LASTEXITCODE"</code></pre>
+</div>
+
+<table>
+  <tr><th>命令</th><th>预期</th><th>不对怎么办</th></tr>
+  <tr><td><code class="inl">python -V</code></td><td><code class="inl">Python 3.11.9</code></td><td>显示 3.13.x 说明没激活 venv</td></tr>
+  <tr><td><code class="inl">alembic current</code></td><td><code class="inl">a659e954f082 (head)</code></td><td>不是这个 id 说明迁移没跑完</td></tr>
+  <tr><td><code class="inl">import multipart</code></td><td>无报错</td><td>3.2.1 会装</td></tr>
+</table>
+
+<h2 id="s32">3.2 · JWT 登录与身份认证</h2>
+
+<h3>① 知识点：我们在解决什么问题</h3>
+
+<p>注册解决了“把用户存进库”，但后端仍然不知道<strong>此刻这个请求是谁发的</strong>。每次请求都带账号密码显然不行——密码在网络上出现次数越多越危险。JWT 就是把「一次校验」换成「一张带签名的通行证」。</p>
+
+<table>
+  <tr><th style="width:22%">概念</th><th style="width:38%">是什么</th><th>在你的代码里</th></tr>
+  <tr><td>JWT</td><td>三段字符串 <code class="inl">header.payload.signature</code>，前两段是 base64 明文，第三段是签名</td><td><code class="inl">create_access_token()</code></td></tr>
+  <tr><td>签名的作用</td><td>防篡改，不防偷看。改了 payload 一个字符，验签立刻失败</td><td><code class="inl">decode_access_token()</code></td></tr>
+  <tr><td><code class="inl">sub</code></td><td>令牌的主体，这里放用户 id</td><td>登录时写入，鉴权时读出</td></tr>
+  <tr><td><code class="inl">exp</code></td><td>过期时间，PyJWT 解码时自动校验</td><td><code class="inl">JWT_EXPIRE_MINUTES=60</code></td></tr>
+  <tr><td>Bearer 认证</td><td>请求头写成 <code class="inl">Authorization: Bearer &lt;token&gt;</code></td><td><code class="inl">OAuth2PasswordBearer</code></td></tr>
+  <tr><td>401 / 403</td><td>401＝你没证明身份；403＝身份成立但权限不够</td><td>3.2 只用 401，3.3 才开始用 403</td></tr>
+</table>
+
+<div class="info box">
+  <span class="h">为什么登录接口用 form 而不是 JSON</span>
+  FastAPI 的 <code class="inl">OAuth2PasswordRequestForm</code> 要求 <code class="inl">application/x-www-form-urlencoded</code>。用它最大的好处是 Swagger 右上角会出现 <strong>Authorize</strong> 按钮，登录一次之后所有受保护接口都能直接点着测，不用每次手贴 token。
+</div>
+
+<h3 id="s32-1">3.2.1 装一个缺失的依赖</h3>
+
+<p><span class="step">环境</span></p>
+
+<div class="path"><span class="tag">终端</span>cd D:\Projects\smart-library-agent\backend（venv 已激活）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>pip install python-multipart
+pip freeze &gt; requirements.txt</code></pre>
+</div>
+
+<p>它负责解析表单格式的请求体。缺它的时候 FastAPI 会直接抛：<code class="inl">Form data requires "python-multipart" to be installed</code>。</p>
+
+<div class="ok box">
+  <span class="h">预期</span>
+  <code class="inl">Successfully installed python-multipart-x.x.x</code>；<code class="inl">git diff backend/requirements.txt</code> 里只多出这一行。
+</div>
+
+<h3 id="s32-2">3.2.2 新建令牌模型</h3>
+
+<p><span class="step">代码</span>响应模型单独放一个文件，登录接口返回什么、前端拿到什么，一眼能对上。</p>
+
+<div class="path"><span class="tag">新建</span>backend/app/schemas/token.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from pydantic import BaseModel
+
+
+class Token(BaseModel):
+    """登录成功后返回给前端的数据"""
+
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+
+
+class TokenPayload(BaseModel):
+    """从 JWT 解出来的载荷，只在后端内部使用"""
+
+    sub: str
+    exp: int
+    type: str = "access"</code></pre>
+</div>
+
+<p><code class="inl">token_type</code> 固定 <code class="inl">bearer</code> 是 OAuth2 的约定；<code class="inl">expires_in</code> 给前端算“还有多久过期”用，省得解析 JWT。</p>
+
+<h3 id="s32-3">3.2.3 给密码校验加一道防御</h3>
+
+<p><span class="step">代码</span>你库里那 6 行历史数据的 <code class="inl">password_hash</code> 是占位符 <code class="inl">'!'</code>（迁移时填的）。拿它去校验，pwdlib 会抛 <code class="inl">UnknownHashError</code>，登录接口直接 500。要在这里挡住，而不是在路由里到处 try。</p>
+
+<div class="path"><span class="tag">修改</span>backend/app/core/security.py（第 3 行 import 区 + verify_password 整个函数）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from pwdlib.exceptions import UnknownHashError
+
+
+def verify_password(plain_password: str, hashed_password: str) -&gt; bool:
+    """用库里的哈希串校验用户输入的明文密码。"""
+    try:
+        return password_hasher.verify(plain_password, hashed_password)
+    except UnknownHashError:
+        # 历史数据里的占位符不是合法 argon2 串，判定失败即可，不要让接口 500
+        return False</code></pre>
+</div>
+
+<div class="warn box">
+  <span class="h">只改这一个函数</span>
+  文件里其他部分（<code class="inl">hash_password</code> / <code class="inl">create_access_token</code> / <code class="inl">decode_access_token</code>）保持原样，别顺手重构。
+</div>
+
+<h3 id="s32-4">3.2.4 新建身份依赖</h3>
+
+<p><span class="step">代码</span>这是整个阶段最关键的一个文件：把「请求头里的 token」翻译成「数据库里的 User 对象」。以后所有需要登录的接口都复用它。</p>
+
+<div class="path"><span class="tag">新建</span>backend/app/api/deps.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jwt.exceptions import InvalidTokenError
+from sqlalchemy.orm import Session
+
+from app.core.security import decode_access_token
+from app.db.session import get_db
+from app.models import User
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -&gt; User:
+    """将请求头中的 JWT 解析成当前用户；任何异常都统一回 401。"""
+    unauthorized = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="登录状态无效或已过期",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    try:
+        payload = decode_access_token(token)
+        user_id = int(payload["sub"])
+    except (InvalidTokenError, KeyError, ValueError):
+        raise unauthorized
+
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise unauthorized
+
+    return user</code></pre>
+</div>
+
+<table>
+  <tr><th>细节</th><th>为什么这么写</th></tr>
+  <tr><td><code class="inl">tokenUrl</code> 写全路径</td><td>Swagger 的 Authorize 弹窗要往这个地址发登录请求，写错就点不动</td></tr>
+  <tr><td>每个请求都查一次库</td><td>用户被禁用、被删、角色被改，立刻生效。这是“以数据库为准”的原则</td></tr>
+  <tr><td>catch <code class="inl">KeyError</code> / <code class="inl">ValueError</code></td><td><code class="inl">sub</code> 缺失、或 <code class="inl">sub</code> 不是数字时，也走 401，而不是 500</td></tr>
+  <tr><td>不用 <code class="inl">token["sub"]</code> 直接取</td><td>攻击者可以造一个没有 <code class="inl">sub</code> 的合法签名令牌（比如用别的系统签的），必须容错</td></tr>
+</table>
+
+<h3 id="s32-5">3.2.5 登录接口 + 我是谁</h3>
+
+<p><span class="step">代码</span>在已有的 auth 路由里追加两个接口，<strong>不要新建文件</strong>。</p>
+
+<div class="path"><span class="tag">修改</span>backend/app/api/routes/auth.py（顶部补 import，文件末尾追加两个函数）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from fastapi.security import OAuth2PasswordRequestForm
+
+from app.api.deps import get_current_user
+from app.core.config import settings
+from app.core.security import create_access_token, verify_password
+from app.models import User
+from app.schemas.token import Token
+
+
+@router.post("/login", response_model=Token)
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
+    """账号密码登录，成功后签发 JWT。"""
+    user = get_user_by_username(db, form_data.username)
+
+    if user is None or not verify_password(form_data.password, user.password_hash):
+        raise HTTPException(
+            status_code=401,
+            detail="用户名或密码错误",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="账号已被禁用")
+
+    return Token(
+        access_token=create_access_token(user.id),
+        expires_in=settings.JWT_EXPIRE_MINUTES,
+    )
+
+
+@router.get("/me", response_model=UserRead)
+def read_current_user(current_user: User = Depends(get_current_user)):
+    """前端用它把 token 换回用户资料，刷新页面后恢复登录态靠这个接口。"""
+    return current_user</code></pre>
+</div>
+
+<div class="warn box">
+  <span class="h">顺序有讲究</span>
+  这个文件里 <code class="inl">/register</code>、<code class="inl">/login</code>、<code class="inl">/me</code> 都是精确路径，没有动态段，顺序无所谓；但 3.3 给 <code class="inl">/users</code> 加 <code class="inl">/{user_id}</code> 时，<code class="inl">/me</code> 必须写在它前面，否则 <code class="inl">me</code> 会被当成 id 解析，返回 422。
+</div>
+
+<h3 id="s32-6">3.2.6 运行测试</h3>
+
+<p><span class="step">测试</span>重启后端（<code class="inl">--reload</code> 会自动重载，但报错恢复后建议手动确认一次），打开 <code class="inl">http://127.0.0.1:8000/docs</code>。</p>
+
+<h4>测试 A：能不能登录</h4>
+<p>找到 <code class="inl">POST /api/v1/auth/login</code> → Try it out → <code class="inl">username: mienie</code>、<code class="inl">password: 123456</code>（用你 3.1 注册的那个账号）→ Execute。</p>
+
+<div class="ok box">
+  <span class="h">预期</span>
+  <code class="inl">200</code>，返回 <code class="inl">{"access_token":"eyJhbGciOiJIUzI1NiIs...","token_type":"bearer","expires_in":60}</code>。把 token 复制出来去 jwt.io 粘贴，能看到 <code class="inl">sub: "8"</code>、<code class="inl">exp</code>——<strong>看得到内容但改不了</strong>，这就是签名的作用。
+</div>
+
+<h4>测试 B：右上角 Authorize 能不能用</h4>
+<p>点页面右上角 <strong>Authorize</strong> → 填同一个账号密码 → Authorize → Close。然后调 <code class="inl">GET /api/v1/auth/me</code>。</p>
+
+<div class="ok box">
+  <span class="h">预期</span>
+  <code class="inl">200</code>，返回你自己的资料（没有 <code class="inl">password_hash</code> 字段）。
+</div>
+
+<h4>测试 C：三条必须失败的路径</h4>
+<table>
+  <tr><th>操作</th><th>预期</th><th>说明</th></tr>
+  <tr><td>密码改错</td><td><code class="inl">401 用户名或密码错误</code></td><td>不要泄露“用户不存在”这种信息，两种失败给同一个提示</td></tr>
+  <tr><td>不点 Authorize 直接调 <code class="inl">/auth/me</code></td><td><code class="inl">401 Not authenticated</code></td><td>由 <code class="inl">OAuth2PasswordBearer</code> 拦下</td></tr>
+  <tr><td>数据库里把某个账号 <code class="inl">is_active</code> 改成 0 再登录</td><td><code class="inl">403 账号已被禁用</code></td><td>能过密码校验但被业务规则拒绝，所以是 403 不是 401</td></tr>
+</table>
+
+<h4>排查表</h4>
+<table>
+  <tr><th>报错</th><th>原因</th><th>处理</th></tr>
+  <tr><td><code class="inl">Form data requires "python-multipart"</code></td><td>没装依赖</td><td>3.2.1</td></tr>
+  <tr><td><code class="inl">422 field required: username</code></td><td>用 JSON 调了 form 接口</td><td>Swagger 里改用 Try it out；curl 加 <code class="inl">-d "username=...&amp;password=..."</code></td></tr>
+  <tr><td><code class="inl">500 UnknownHashError</code></td><td>老数据占位符没被兜住</td><td>3.2.3 的 try/except</td></tr>
+  <tr><td><code class="inl">401 登录状态无效</code> 但 token 是新的</td><td><code class="inl">.env</code> 的 <code class="inl">JWT_SECRET_KEY</code> 改过，服务没重启</td><td>重启 uvicorn；换密钥后所有旧 token 作废是正常的</td></tr>
+  <tr><td><code class="inl">AttributeError: 'Settings' object has no attribute 'JWT_ALGORITHM'</code></td><td>config.py 缺字段</td><td>检查 <code class="inl">JWT_SECRET_KEY / JWT_ALGORITHM / JWT_EXPIRE_MINUTES</code> 三项</td></tr>
+</table>
+
+<h4>提交</h4>
+<div class="path"><span class="tag">终端</span>cd D:\Projects\smart-library-agent</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>git status
+git add backend/app/api/deps.py backend/app/api/routes/auth.py backend/app/schemas/token.py backend/app/core/security.py backend/requirements.txt
+git commit -m "feat: JWT 登录接口与 get_current_user 身份依赖"</code></pre>
+</div>
+
+<h2 id="s33">3.3 · 角色权限控制</h2>
+
+<h3>① 知识点：认证是“你是谁”，授权是“你能干什么”</h3>
+
+<p>3.2 结束时，<strong>任何登录用户都能调 <code class="inl">/api/v1/users</code> 看全部用户</strong>——这是个真实漏洞。这一节把它堵上。</p>
+
+<table>
+  <tr><th>原则</th><th>含义</th><th>反例（不要这么写）</th></tr>
+  <tr><td>角色以数据库为准</td><td>每次请求都 <code class="inl">db.get(User)</code> 后看 <code class="inl">role</code></td><td>把角色塞进 JWT payload 然后只信 payload</td></tr>
+  <tr><td>权限判断在服务端</td><td>前端隐藏按钮只是体验，不是安全</td><td>“前端已经不显示这个按钮了”</td></tr>
+  <tr><td>依赖可嵌套</td><td><code class="inl">get_current_admin</code> 依赖 <code class="inl">get_current_user</code>，一层层叠</td><td>每个路由里手写 if 判断</td></tr>
+  <tr><td>401 与 403 分开</td><td>没登录 401；登录了但角色不够 403</td><td>权限不足也回 401</td></tr>
+</table>
+
+<h3>② 代码</h3>
+
+<p><span class="step">代码</span>在 deps.py <strong>末尾追加</strong>一个函数，不要新建文件。</p>
+
+<div class="path"><span class="tag">修改</span>backend/app/api/deps.py（文件末尾追加）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>def get_current_admin(current_user: User = Depends(get_current_user)) -&gt; User:
+    """在 get_current_user 之上再加一层角色校验。"""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="需要管理员权限")
+    return current_user</code></pre>
+</div>
+
+<p><span class="step">代码</span>然后把 <code class="inl">/users</code> 三个接口换成带权限的版本。这个文件之前的写法有缩进和 docstring 位置的问题，直接整段替换更干净。</p>
+
+<div class="path"><span class="tag">覆盖</span>backend/app/api/routes/users.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin, get_current_user
+from app.crud import user as user_crud
+from app.db.session import get_db
+from app.models import User
+from app.schemas.user import UserCreate, UserRead
+
+router = APIRouter(prefix="/users", tags=["用户管理"])
+
+
+@router.post("", response_model=UserRead, status_code=201)
+def create_user(
+    user_in: UserCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    """管理员新增用户"""
+    try:
+        return user_crud.create_user(db, user_in)
+    except IntegrityError:
+        raise HTTPException(status_code=409, detail="用户已存在")
+
+
+@router.get("", response_model=list[UserRead])
+def get_users(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    """管理员查看用户列表（分页）"""
+    return user_crud.get_user_list(db, skip=skip, limit=limit)
+
+
+@router.get("/me", response_model=UserRead)
+def get_me(current_user: User = Depends(get_current_user)):
+    """普通读者也能读自己的资料"""
+    return current_user
+
+
+@router.get("/{user_id}", response_model=UserRead)
+def get_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """读者只能看自己，管理员可以看任何人"""
+    if current_user.role != "admin" and current_user.id != user_id:
+        raise HTTPException(status_code=403, detail="无权查看其他用户")
+
+    user = user_crud.get_user_by_id(db, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    return user</code></pre>
+</div>
+
+<div class="warn box">
+  <span class="h">这一行是整节的精髓</span>
+  <code class="inl">current_user.role != "admin" and current_user.id != user_id</code> —— 管理员能看所有人，普通用户只放行自己的 id。这就是文档里“读者 A 不能看读者 B 的数据”的最小版本。
+</div>
+
+<p><span class="step">环境</span>把你自己那个账号提成管理员。<strong>注册接口永远只给 reader，管理员只能从后台提</strong>，这是刻意的设计。</p>
+
+<div class="path"><span class="tag">终端</span>任意目录（PowerShell）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>mysql -u library_user -p smart_library -e "UPDATE users SET role='admin' WHERE username='mienie';"
+mysql -u library_user -p smart_library -e "SELECT id, username, role FROM users;"</code></pre>
+</div>
+
+<p>再注册一个普通账号（比如 <code class="inl">reader1 / 123456</code>），后面用它测 403。</p>
+
+<h3>③ 运行测试</h3>
+
+<table>
+  <tr><th>用哪个账号登 Swagger Authorize</th><th>调什么</th><th>预期</th></tr>
+  <tr><td>不登录</td><td><code class="inl">GET /api/v1/users</code></td><td><code class="inl">401</code></td></tr>
+  <tr><td>reader1</td><td><code class="inl">GET /api/v1/users</code></td><td><code class="inl">403 需要管理员权限</code></td></tr>
+  <tr><td>reader1</td><td><code class="inl">GET /api/v1/users/me</code></td><td><code class="inl">200</code> 自己的资料</td></tr>
+  <tr><td>reader1</td><td><code class="inl">GET /api/v1/users/{管理员的id}</code></td><td><code class="inl">403 无权查看其他用户</code></td></tr>
+  <tr><td>mienie（admin）</td><td><code class="inl">GET /api/v1/users</code></td><td><code class="inl">200</code> 用户数组</td></tr>
+</table>
+
+<div class="warn box">
+  <span class="h">Swagger 测多角色的小技巧</span>
+  点 Authorize → 里面有 <strong>Logout</strong>，退出后用另一个账号再登，就能切换身份。别开两个浏览器标签，那个 token 是共用的。
+</div>
+
+<h4>排查表</h4>
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr><td>reader 也能拿到用户列表</td><td>依赖没挂到路由上</td><td>检查函数参数里有没有 <code class="inl">_admin: User = Depends(get_current_admin)</code></td></tr>
+  <tr><td><code class="inl">/users/me</code> 返回 422</td><td>路由顺序反了，<code class="inl">/{user_id}</code> 写在前面</td><td>把 <code class="inl">/me</code> 挪到 <code class="inl">/{user_id}</code> 上面</td></tr>
+  <tr><td>admin 也 403</td><td>数据库 role 没改成功，或改了没重新登录</td><td>先 <code class="inl">SELECT role</code> 确认，再 Authorize 重新登（不重登也生效，因为我们每次查库）</td></tr>
+</table>
+
+<h4>提交</h4>
+<div class="path"><span class="tag">终端</span>cd D:\Projects\smart-library-agent</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>git add backend/app/api/deps.py backend/app/api/routes/users.py
+git commit -m "feat: 管理员角色依赖与用户接口权限控制"</code></pre>
+</div>
+
+<h2 id="s34">3.4 · 图书分类管理</h2>
+
+<h3>① 知识点：一张“字典表”该怎么设计</h3>
+
+<p>分类是典型的字典表（lookup table）：行数少、被别的表引用、要求名字不能重复。设计上有三个决定：</p>
+
+<ul>
+  <li><strong>名字加唯一索引</strong>：业务上不允许“文学”“文学 ”两条，靠数据库兜底，不只靠代码 if。</li>
+  <li><strong>删除要有门槛</strong>：分类下还有书就不能删。可靠做法是外键约束 <code class="inl">RESTRICT</code>，删的时候让数据库报错，代码把 <code class="inl">IntegrityError</code> 翻成 409。</li>
+  <li><strong>读接口可以不鉴权</strong>：分类是公共字典，前端登录页、搜索筛选都要用。写接口必须管理员。</li>
+</ul>
+
+<div class="info box">
+  <span class="h">这一节要建立的习惯</span>
+  新表 = <strong>模型 → 迁移 → schema → crud → 路由 → 挂载</strong>，六步一个都不能跳。顺序反了（先写路由后建表）就会一路 500，而报错信息完全看不出是表不存在。
+</div>
+
+<h3>② 代码：模型与迁移</h3>
+
+<p><span class="step">代码</span>先建模型。</p>
+
+<div class="path"><span class="tag">新建</span>backend/app/models/category.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from datetime import datetime
+
+from sqlalchemy import DateTime, Integer, String, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base
+
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    name: Mapped[str] = mapped_column(
+        String(50),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+
+    description: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now(),
+        nullable=False,
+    )</code></pre>
+</div>
+
+<p><span class="step">代码</span>把新模型注册进去，否则 Alembic 看不到它（这是 90% 的人第一次加表会踩的坑）。</p>
+
+<div class="path"><span class="tag">覆盖</span>backend/app/models/__init__.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from app.models.category import Category
+from app.models.user import User
+
+__all__ = ["Category", "User"]</code></pre>
+</div>
+
+<p><span class="step">环境</span>生成并执行迁移。</p>
+
+<div class="path"><span class="tag">终端</span>cd D:\Projects\smart-library-agent\backend（venv 已激活）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>alembic revision --autogenerate -m "create categories table"
+alembic upgrade head</code></pre>
+</div>
+
+<p>打开新生成的 <code class="inl">migrations/versions/xxxx_create_categories_table.py</code>，确认只有 <code class="inl">create_table('categories', ...)</code> 和一条 <code class="inl">create_index(... unique=True)</code>，<strong>没有多余的表被顺手改</strong>——autogenerate 偶尔会把别人的小差异一起带进来。</p>
+
+<div class="ok box">
+  <span class="h">预期</span>
+  <code class="inl">alembic upgrade head</code> 输出 <code class="inl">Running upgrade a659e954f082 -&gt; xxxx, create categories table</code>；<code class="inl">SHOW TABLES;</code> 里能看到 <code class="inl">categories</code>。
+</div>
+
+<div class="warn box">
+  <span class="h">新建表的迁移为什么不用手改</span>
+  上一轮我们手改迁移，是因为往<strong>有数据的表</strong>加 <code class="inl">NOT NULL</code> 列，要决定历史行填什么。这次是<strong>纯新建表</strong>，没有历史数据，autogenerate 的产物可以直接跑。
+</div>
+
+<h3>③ 代码：schema / crud / 路由</h3>
+
+<div class="path"><span class="tag">新建</span>backend/app/schemas/category.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from pydantic import BaseModel, ConfigDict, Field
+
+
+class CategoryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=50, description="分类名称")
+    description: str | None = Field(default=None, max_length=255)
+
+
+class CategoryUpdate(BaseModel):
+    """所有字段可选：只改传上来的那几个"""
+
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = Field(default=None, max_length=255)
+
+
+class CategoryRead(BaseModel):
+    id: int
+    name: str
+    description: str | None
+
+    model_config = ConfigDict(from_attributes=True)</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>backend/app/crud/category.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Category
+from app.schemas.category import CategoryCreate, CategoryUpdate
+
+
+def create_category(db: Session, data: CategoryCreate) -&gt; Category:
+    category = Category(**data.model_dump())
+    db.add(category)
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+def get_category(db: Session, category_id: int) -&gt; Category | None:
+    return db.get(Category, category_id)
+
+
+def get_category_by_name(db: Session, name: str) -&gt; Category | None:
+    return db.scalar(select(Category).where(Category.name == name))
+
+
+def get_categories(db: Session) -&gt; list[Category]:
+    return list(db.scalars(select(Category).order_by(Category.id)).all())
+
+
+def update_category(db: Session, category: Category, data: CategoryUpdate) -&gt; Category:
+    # exclude_unset：前端没传的字段保持原值，而不是被 None 覆盖
+    for key, value in data.model_dump(exclude_unset=True).items():
+        setattr(category, key, value)
+
+    db.commit()
+    db.refresh(category)
+    return category
+
+
+def delete_category(db: Session, category: Category) -&gt; None:
+    db.delete(category)
+    db.commit()</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>backend/app/api/routes/categories.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin
+from app.crud import category as category_crud
+from app.db.session import get_db
+from app.models import User
+from app.schemas.category import CategoryCreate, CategoryRead, CategoryUpdate
+
+router = APIRouter(prefix="/categories", tags=["图书分类"])
+
+
+@router.get("", response_model=list[CategoryRead])
+def list_categories(db: Session = Depends(get_db)):
+    """公共字典数据，不需要登录即可读取"""
+    return category_crud.get_categories(db)
+
+
+@router.post("", response_model=CategoryRead, status_code=201)
+def create_category(
+    data: CategoryCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    if category_crud.get_category_by_name(db, data.name) is not None:
+        raise HTTPException(status_code=409, detail="分类名称已存在")
+
+    try:
+        return category_crud.create_category(db, data)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="分类名称已存在")
+
+
+@router.patch("/{category_id}", response_model=CategoryRead)
+def update_category(
+    category_id: int,
+    data: CategoryUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    category = category_crud.get_category(db, category_id)
+    if category is None:
+        raise HTTPException(status_code=404, detail="分类不存在")
+
+    try:
+        return category_crud.update_category(db, category, data)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="分类名称已存在")
+
+
+@router.delete("/{category_id}", status_code=204)
+def delete_category(
+    category_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    category = category_crud.get_category(db, category_id)
+    if category is None:
+        raise HTTPException(status_code=404, detail="分类不存在")
+
+    try:
+        category_crud.delete_category(db, category)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="该分类下还有图书，不能删除")</code></pre>
+</div>
+
+<p><span class="step">代码</span>挂到 app 上。</p>
+
+<div class="path"><span class="tag">修改</span>backend/app/main.py（两行）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from app.api.routes import auth, categories, users
+
+app.include_router(categories.router, prefix="/api/v1")</code></pre>
+</div>
+
+<h3>④ 运行测试</h3>
+
+<p>Swagger 里用管理员身份 Authorize，然后：</p>
+
+<table>
+  <tr><th>操作</th><th>预期</th></tr>
+  <tr><td><code class="inl">POST /api/v1/categories</code> {"name":"文学","description":"小说、散文"}</td><td><code class="inl">201</code>，返回 id</td></tr>
+  <tr><td>同样再提交一次</td><td><code class="inl">409 分类名称已存在</code></td></tr>
+  <tr><td><code class="inl">GET /api/v1/categories</code>（不登录也行）</td><td><code class="inl">200</code> 数组</td></tr>
+  <tr><td><code class="inl">PATCH /api/v1/categories/1</code> {"description":"改一下"}，不传 name</td><td><code class="inl">200</code>，name 保持不变（验证 exclude_unset）</td></tr>
+  <tr><td>用 reader1 登录后 <code class="inl">POST /api/v1/categories</code></td><td><code class="inl">403</code></td></tr>
+  <tr><td><code class="inl">DELETE /api/v1/categories/1</code></td><td><code class="inl">204</code>，无响应体</td></tr>
+</table>
+
+<h4>排查表</h4>
+<table>
+  <tr><th>报错</th><th>原因</th><th>处理</th></tr>
+  <tr><td><code class="inl">Table 'smart_library.categories' doesn't exist</code></td><td>迁移没跑</td><td><code class="inl">alembic upgrade head</code></td></tr>
+  <tr><td>迁移文件里是空的 <code class="inl">pass</code></td><td>模型没注册进 <code class="inl">models/__init__.py</code></td><td>补 import 后重新生成，旧文件删掉</td></tr>
+  <tr><td><code class="inl">Duplicate entry ... for key 'ix_categories_name'</code> 直接 500</td><td>没 catch <code class="inl">IntegrityError</code></td><td>路由里 <code class="inl">db.rollback()</code> 后抛 409</td></tr>
+  <tr><td><code class="inl">DELETE</code> 返回 500 而不是 409</td><td>外键报错没被兜住</td><td>同上的 try/except，注意 MySQL 外键名在 <code class="inl">IntegrityError.orig</code> 里</td></tr>
+</table>
+
+<h4>提交</h4>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>git add backend/app/models/category.py backend/app/models/__init__.py backend/migrations/versions backend/app/schemas/category.py backend/app/crud/category.py backend/app/api/routes/categories.py backend/app/main.py
+git commit -m "feat: 图书分类表与增删改查接口"</code></pre>
+</div>
+
+<h2 id="s35">3.5 · 图书与库存管理</h2>
+
+<h3>① 知识点：为什么书目和副本要分两张表</h3>
+
+<p>这是文档第 5 章的核心，也是答辩会问的点。假设图书馆买了 3 本《三体》：</p>
+
+<div class="grid2">
+  <div class="card">
+    <div class="t">错误做法：一张 books 表 + stock 字段</div>
+    <div>3 本书只有一行，谁借走了哪一本记不住；库存用 <code class="inl">stock = stock - 1</code> 维护，两人同时借就会超卖。</div>
+  </div>
+  <div class="card">
+    <div class="t">正确做法：books + book_copies</div>
+    <div>1 行书目（ISBN、书名、作者）+ 3 行实体副本（条码、状态）。借书锁定的是<strong>某一条副本</strong>，天然不会超卖。</div>
+  </div>
+</div>
+
+<table>
+  <tr><th>概念</th><th>含义</th><th>本例</th></tr>
+  <tr><td>书目 <code class="inl">books</code></td><td>“这本书”的元信息，ISBN 唯一</td><td>《三体》9787536692930</td></tr>
+  <tr><td>副本 <code class="inl">book_copies</code></td><td>每一本实体书，条码唯一，有状态</td><td>B001 / B002 / B003</td></tr>
+  <tr><td>总库存</td><td>副本行数</td><td>3</td></tr>
+  <tr><td>可借库存</td><td><code class="inl">status='available'</code> 的副本数</td><td>借走 1 本就是 2</td></tr>
+</table>
+
+<div class="info box">
+  <span class="h">库存为什么用聚合算而不是存一个数字字段</span>
+  存 <code class="inl">available_count</code> 字段就要在借、还、损坏、修好这四条路径上同步更新，漏一处就对不上。用 <code class="inl">COUNT</code> 现算，永远和副本真实状态一致——代价是查询多一点开销，这个规模的系统完全可接受。
+</div>
+
+<h3>② 代码：模型与迁移</h3>
+
+<div class="path"><span class="tag">新建</span>backend/app/models/book.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base
+
+
+class Book(Base):
+    __tablename__ = "books"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    isbn: Mapped[str] = mapped_column(
+        String(20), unique=True, index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
+    author: Mapped[str] = mapped_column(String(100), index=True, nullable=False)
+    publisher: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
+
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+
+    copies: Mapped[list["BookCopy"]] = relationship(
+        back_populates="book",
+        cascade="all, delete-orphan",
+    )
+
+
+class BookCopy(Base):
+    __tablename__ = "book_copies"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    book_id: Mapped[int] = mapped_column(
+        ForeignKey("books.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+
+    barcode: Mapped[str] = mapped_column(
+        String(50), unique=True, index=True, nullable=False
+    )
+
+    # available 可借 / borrowed 借出 / maintenance 维修
+    status: Mapped[str] = mapped_column(
+        String(20), default="available", nullable=False
+    )
+
+    book: Mapped["Book"] = relationship(back_populates="copies")</code></pre>
+</div>
+
+<div class="path"><span class="tag">覆盖</span>backend/app/models/__init__.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from app.models.book import Book, BookCopy
+from app.models.category import Category
+from app.models.user import User
+
+__all__ = ["Book", "BookCopy", "Category", "User"]</code></pre>
+</div>
+
+<p><span class="step">环境</span>生成迁移，这次会一次建两张表 + 两条外键。</p>
+
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>alembic revision --autogenerate -m "create books and book_copies tables"
+alembic upgrade head</code></pre>
+</div>
+
+<div class="warn box">
+  <span class="h">检查迁移里外键的顺序</span>
+  必须是先 <code class="inl">create_table('books')</code> 再 <code class="inl">create_table('book_copies')</code>，因为副本表引用书目表。如果被生成的顺序反了，执行会报 <code class="inl">errno: 150</code>（外键约束错误），把两个 <code class="inl">op.create_table</code> 调换位置即可。
+</div>
+
+<h3>③ 代码：schema / crud / 路由</h3>
+
+<div class="path"><span class="tag">新建</span>backend/app/schemas/book.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from pydantic import BaseModel, ConfigDict, Field
+
+
+class BookCreate(BaseModel):
+    isbn: str = Field(min_length=3, max_length=20)
+    title: str = Field(min_length=1, max_length=200)
+    author: str = Field(min_length=1, max_length=100)
+    publisher: str | None = Field(default=None, max_length=100)
+    category_id: int | None = None
+    description: str | None = Field(default=None, max_length=500)
+    copy_count: int = Field(
+        default=1, ge=1, le=50, description="入库时一次性生成的实体副本数量"
+    )
+
+
+class BookUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    author: str | None = Field(default=None, min_length=1, max_length=100)
+    publisher: str | None = Field(default=None, max_length=100)
+    category_id: int | None = None
+    description: str | None = Field(default=None, max_length=500)
+
+
+class BookRead(BaseModel):
+    id: int
+    isbn: str
+    title: str
+    author: str
+    publisher: str | None
+    category_id: int | None
+    description: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookListItem(BookRead):
+    """列表比详情多两个库存数字，由聚合查询算出"""
+
+    total_copies: int = 0
+    available_copies: int = 0
+
+
+class BookCopyRead(BaseModel):
+    id: int
+    book_id: int
+    barcode: str
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>backend/app/crud/book.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from sqlalchemy import case, func, or_, select
+from sqlalchemy.orm import Session
+
+from app.models import Book, BookCopy
+from app.schemas.book import BookCreate, BookListItem, BookUpdate
+
+
+def create_book(db: Session, data: BookCreate) -&gt; Book:
+    """建书目，同时按 copy_count 生成实体副本（条码 = ISBN + 序号）。"""
+    book = Book(**data.model_dump(exclude={"copy_count"}))
+    db.add(book)
+    db.flush()  # 拿到 book.id，但还没提交事务
+
+    for index in range(data.copy_count):
+        db.add(
+            BookCopy(
+                book_id=book.id,
+                barcode=f"{book.isbn}-{index + 1:03d}",
+                status="available",
+            )
+        )
+
+    db.commit()
+    db.refresh(book)
+    return book
+
+
+def search_books(
+    db: Session,
+    keyword: str | None = None,
+    category_id: int | None = None,
+    only_available: bool = False,
+    skip: int = 0,
+    limit: int = 20,
+) -&gt; list[BookListItem]:
+    total = func.count(BookCopy.id).label("total_copies")
+    available = func.sum(case((BookCopy.status == "available", 1), else_=0)).label(
+        "available_copies"
+    )
+
+    stmt = (
+        select(Book, total, available)
+        .outerjoin(BookCopy, BookCopy.book_id == Book.id)
+        .group_by(Book.id)
+        .order_by(Book.id.desc())
+    )
+
+    if keyword:
+        like = f"%{keyword}%"
+        stmt = stmt.where(
+            or_(Book.title.like(like), Book.author.like(like), Book.isbn.like(like))
+        )
+
+    if category_id is not None:
+        stmt = stmt.where(Book.category_id == category_id)
+
+    if only_available:
+        # 用 HAVING 过滤聚合结果，不能放到 Python 里过滤，那会破坏分页
+        stmt = stmt.having(available &gt; 0)
+
+    rows = db.execute(stmt.offset(skip).limit(limit)).all()
+
+    items: list[BookListItem] = []
+    for book, total_copies, available_copies in rows:
+        item = BookListItem.model_validate(book)
+        item.total_copies = int(total_copies or 0)
+        item.available_copies = int(available_copies or 0)
+        items.append(item)
+
+    return items
+
+
+def get_book(db: Session, book_id: int) -&gt; Book | None:
+    return db.get(Book, book_id)
+
+
+def get_book_by_isbn(db: Session, isbn: str) -&gt; Book | None:
+    return db.scalar(select(Book).where(Book.isbn == isbn))
+
+
+def get_copies(db: Session, book_id: int) -&gt; list[BookCopy]:
+    return list(
+        db.scalars(
+            select(BookCopy).where(BookCopy.book_id == book_id).order_by(BookCopy.id)
+        ).all()
+    )
+
+
+def count_borrowed_copies(db: Session, book_id: int) -&gt; int:
+    return int(
+        db.scalar(
+            select(func.count(BookCopy.id)).where(
+                BookCopy.book_id == book_id,
+                BookCopy.status == "borrowed",
+            )
+        )
+        or 0
+    )
+
+
+def update_book(db: Session, book: Book, data: BookUpdate) -&gt; Book:
+    for key, value in data.model_dump(exclude_unset=True).items():
+        setattr(book, key, value)
+
+    db.commit()
+    db.refresh(book)
+    return book
+
+
+def delete_book(db: Session, book: Book) -&gt; None:
+    # cascade 会连带删掉副本
+    db.delete(book)
+    db.commit()</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>backend/app/api/routes/books.py</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_current_admin
+from app.crud import book as book_crud
+from app.crud import category as category_crud
+from app.db.session import get_db
+from app.models import User
+from app.schemas.book import (
+    BookCopyRead,
+    BookCreate,
+    BookListItem,
+    BookRead,
+    BookUpdate,
+)
+
+router = APIRouter(prefix="/books", tags=["图书管理"])
+
+
+@router.get("", response_model=list[BookListItem])
+def list_books(
+    keyword: str | None = Query(default=None, description="书名/作者/ISBN 模糊搜索"),
+    category_id: int | None = Query(default=None),
+    only_available: bool = Query(default=False, description="只看有可借副本的书"),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    """书目检索：搜索 + 分类筛选 + 库存过滤 + 分页，一次查完。"""
+    return book_crud.search_books(
+        db,
+        keyword=keyword,
+        category_id=category_id,
+        only_available=only_available,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@router.post("", response_model=BookRead, status_code=201)
+def create_book(
+    data: BookCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    if book_crud.get_book_by_isbn(db, data.isbn) is not None:
+        raise HTTPException(status_code=409, detail="ISBN 已存在")
+
+    if data.category_id is not None and category_crud.get_category(db, data.category_id) is None:
+        raise HTTPException(status_code=400, detail="分类不存在")
+
+    try:
+        return book_crud.create_book(db, data)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="ISBN 或条码重复")
+
+
+@router.get("/{book_id}", response_model=BookRead)
+def get_book(book_id: int, db: Session = Depends(get_db)):
+    book = book_crud.get_book(db, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="图书不存在")
+    return book
+
+
+@router.get("/{book_id}/copies", response_model=list[BookCopyRead])
+def get_book_copies(book_id: int, db: Session = Depends(get_db)):
+    """库存明细：每一本实体书的状态"""
+    if book_crud.get_book(db, book_id) is None:
+        raise HTTPException(status_code=404, detail="图书不存在")
+    return book_crud.get_copies(db, book_id)
+
+
+@router.patch("/{book_id}", response_model=BookRead)
+def update_book(
+    book_id: int,
+    data: BookUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    book = book_crud.get_book(db, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="图书不存在")
+
+    if data.category_id is not None and category_crud.get_category(db, data.category_id) is None:
+        raise HTTPException(status_code=400, detail="分类不存在")
+
+    return book_crud.update_book(db, book, data)
+
+
+@router.delete("/{book_id}", status_code=204)
+def delete_book(
+    book_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    book = book_crud.get_book(db, book_id)
+    if book is None:
+        raise HTTPException(status_code=404, detail="图书不存在")
+
+    if book_crud.count_borrowed_copies(db, book_id) &gt; 0:
+        raise HTTPException(status_code=409, detail="还有副本处于借出状态，不能删除")
+
+    book_crud.delete_book(db, book)</code></pre>
+</div>
+
+<div class="path"><span class="tag">修改</span>backend/app/main.py（两行）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">python</span><button class="copy" data-copy>复制</button></div>
+<pre><code>from app.api.routes import auth, books, categories, users
+
+app.include_router(books.router, prefix="/api/v1")</code></pre>
+</div>
+
+<h3>④ 运行测试</h3>
+
+<table>
+  <tr><th>操作（管理员登录）</th><th>预期</th></tr>
+  <tr><td><code class="inl">POST /api/v1/books</code>，<code class="inl">{"isbn":"9787536692930","title":"三体","author":"刘慈欣","category_id":1,"copy_count":3}</code></td><td><code class="inl">201</code>，返回书目</td></tr>
+  <tr><td><code class="inl">GET /api/v1/books/1/copies</code></td><td>3 条副本，条码 <code class="inl">9787536692930-001/002/003</code>，全部 <code class="inl">available</code></td></tr>
+  <tr><td><code class="inl">GET /api/v1/books</code></td><td>每人一条，<code class="inl">total_copies: 3</code>、<code class="inl">available_copies: 3</code></td></tr>
+  <tr><td><code class="inl">GET /api/v1/books?keyword=三体</code></td><td>能搜到（中文 like 正常）</td></tr>
+  <tr><td>手动改一本副本 <code class="inl">status='borrowed'</code> 后再查列表</td><td><code class="inl">available_copies: 2</code>（聚合立刻反映）</td></tr>
+  <tr><td><code class="inl">GET /api/v1/books?only_available=true</code>（另建一个全部借出的书）</td><td>只剩有可借副本的书</td></tr>
+  <tr><td>重复 ISBN 再建</td><td><code class="inl">409 ISBN 已存在</code></td></tr>
+  <tr><td>删除有 <code class="inl">borrowed</code> 副本的书</td><td><code class="inl">409 还有副本处于借出状态</code></td></tr>
+</table>
+
+<h4>排查表</h4>
+<table>
+  <tr><th>报错</th><th>原因</th><th>处理</th></tr>
+  <tr><td><code class="inl">errno: 150 "Foreign key constraint is incorrectly formed"</code></td><td>外键类型/顺序不对，或 categories 表还没建</td><td>先做 3.4，再检查迁移里 create_table 顺序</td></tr>
+  <tr><td><code class="inl">AmbiguousForeignKeysError</code></td><td>relationship 里没指明外键</td><td>本例只有一个外键，正常不会出现；加多个外键时要写 <code class="inl">foreign_keys=</code></td></tr>
+  <tr><td><code class="inl">available_copies</code> 是 null</td><td><code class="inl">sum()</code> 在零行时返回 NULL</td><td>代码里 <code class="inl">int(available_copies or 0)</code> 已经兜住</td></tr>
+  <tr><td>列表分页数不对</td><td>在 Python 里过滤而不是 <code class="inl">HAVING</code></td><td>用 <code class="inl">only_available</code> 的 <code class="inl">stmt.having(...)</code> 写法</td></tr>
+  <tr><td>删除书报外键错误</td><td>副本没被 cascade 删掉</td><td>检查 <code class="inl">cascade="all, delete-orphan"</code> 和 <code class="inl">ondelete="CASCADE"</code></td></tr>
+</table>
+
+<h4>提交</h4>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>git add backend/app/models/book.py backend/app/models/__init__.py backend/migrations/versions backend/app/schemas/book.py backend/app/crud/book.py backend/app/api/routes/books.py backend/app/main.py
+git commit -m "feat: 书目与副本模型及图书库存管理接口"</code></pre>
+</div>
+
+<h2 id="s36">3.6 · Vue 前端与联调</h2>
+
+<h3>① 知识点：前端要解决的四件事</h3>
+
+<table>
+  <tr><th style="width:20%">技术</th><th style="width:37%">作用</th><th>在哪个文件</th></tr>
+  <tr><td>Pinia store</td><td>把 token 和当前用户做成全局状态，任何组件都能读 <code class="inl">isAdmin</code></td><td><code class="inl">src/stores/auth.js</code></td></tr>
+  <tr><td>axios 拦截器</td><td>请求自动带 <code class="inl">Authorization</code>；响应 401 自动清登录态</td><td><code class="inl">src/api/http.js</code></td></tr>
+  <tr><td>路由守卫</td><td>没登录直接踢到登录页；非管理员进不去管理页</td><td><code class="inl">src/router/index.js</code></td></tr>
+  <tr><td>localStorage</td><td>刷新页面后 token 还在，登录态不丢</td><td>store 里读写，键名 <code class="inl">smart_library_token</code></td></tr>
+</table>
+
+<div class="warn box">
+  <span class="h">一个必须知道的取舍</span>
+  token 放 localStorage 会被 XSS 读到（放 Cookie 又有 CSRF 问题）。毕设阶段用 localStorage + 讲清楚风险就够了；论文里写成“已知局限与改进方向”反而是加分项。
+</div>
+
+<h3>② 代码：接口层</h3>
+
+<div class="path"><span class="tag">新建</span>frontend/src/api/auth.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import http from './http'
+
+// 登录：后端 OAuth2PasswordRequestForm 要求 form-urlencoded，不是 JSON
+export async function login(username, password) {
+  const form = new URLSearchParams()
+  form.append('username', username)
+  form.append('password', password)
+
+  const { data } = await http.post('/api/v1/auth/login', form, {
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  })
+
+  return data
+}
+
+// 用 token 换当前用户，刷新页面后恢复登录态
+export async function fetchMe() {
+  const { data } = await http.get('/api/v1/auth/me')
+  return data
+}</code></pre>
+</div>
+
+<div class="path"><span class="tag">覆盖</span>frontend/src/api/http.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import axios from 'axios'
+
+const TOKEN_KEY = 'smart_library_token'
+
+const http = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  timeout: 10000,
+})
+
+// 请求拦截：有 token 就带上
+http.interceptors.request.use((config) =&gt; {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+// 响应拦截：401 说明令牌失效，清掉再回登录页
+http.interceptors.response.use(
+  (response) =&gt; response,
+  (error) =&gt; {
+    if (error.response?.status === 401) {
+      localStorage.removeItem(TOKEN_KEY)
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
+export default http</code></pre>
+</div>
+
+<div class="info box">
+  <span class="h">为什么不 import store 进 http.js</span>
+  store 会 import api，api 再 import store 就是循环依赖。这里直接读 localStorage，简单且没有环。代价是清 token 时两边要一致——所以键名抽成常量，两处都用它。
+</div>
+
+<h3>③ 代码：Pinia 状态</h3>
+
+<div class="path"><span class="tag">新建</span>frontend/src/stores/auth.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+
+import { fetchMe, login as loginApi } from '../api/auth'
+
+const TOKEN_KEY = 'smart_library_token'
+
+export const useAuthStore = defineStore('auth', () =&gt; {
+  const token = ref(localStorage.getItem(TOKEN_KEY) || '')
+  const user = ref(null)
+  const loading = ref(false)
+
+  const isLoggedIn = computed(() =&gt; Boolean(token.value))
+  const isAdmin = computed(() =&gt; user.value?.role === 'admin')
+
+  function setToken(value) {
+    token.value = value
+    if (value) {
+      localStorage.setItem(TOKEN_KEY, value)
+    } else {
+      localStorage.removeItem(TOKEN_KEY)
+    }
+  }
+
+  async function login(username, password) {
+    loading.value = true
+    try {
+      const data = await loginApi(username, password)
+      setToken(data.access_token)
+      user.value = await fetchMe()
+      return user.value
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // 刷新页面后 user 是 null，用 token 把它换回来
+  async function loadUser() {
+    if (!token.value) return null
+
+    try {
+      user.value = await fetchMe()
+    } catch (error) {
+      logout()
+    }
+
+    return user.value
+  }
+
+  function logout() {
+    setToken('')
+    user.value = null
+  }
+
+  return { token, user, loading, isLoggedIn, isAdmin, login, loadUser, logout }
+})</code></pre>
+</div>
+
+<h3>④ 代码：登录页</h3>
+
+<div class="path"><span class="tag">新建</span>frontend/src/views/auth/LoginView.vue</div>
+<div class="code">
+  <div class="code-head"><span class="lang">vue</span><button class="copy" data-copy>复制</button></div>
+<pre><code>&lt;script setup&gt;
+import { reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+
+import { useAuthStore } from '../../stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+const route = useRoute()
+const formRef = ref()
+
+const form = reactive({ username: '', password: '' })
+
+const rules = {
+  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+}
+
+async function handleSubmit() {
+  const valid = await formRef.value.validate().catch(() =&gt; false)
+  if (!valid) return
+
+  try {
+    const user = await auth.login(form.username, form.password)
+    ElMessage.success(`欢迎回来，${user.real_name}`)
+    router.push(route.query.redirect || '/')
+  } catch (error) {
+    ElMessage.error(error.response?.data?.detail || '登录失败，请检查账号密码')
+  }
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class="login-page"&gt;
+    &lt;el-card class="login-card" shadow="always"&gt;
+      &lt;h2&gt;智能图书馆管理系统&lt;/h2&gt;
+      &lt;p class="sub"&gt;请使用读者或管理员账号登录&lt;/p&gt;
+
+      &lt;el-form ref="formRef" :model="form" :rules="rules" label-position="top"&gt;
+        &lt;el-form-item label="用户名" prop="username"&gt;
+          &lt;el-input v-model="form.username" placeholder="请输入用户名" /&gt;
+        &lt;/el-form-item&gt;
+
+        &lt;el-form-item label="密码" prop="password"&gt;
+          &lt;el-input
+            v-model="form.password"
+            type="password"
+            placeholder="请输入密码"
+            show-password
+            @keyup.enter="handleSubmit"
+          /&gt;
+        &lt;/el-form-item&gt;
+
+        &lt;el-button type="primary" class="submit" :loading="auth.loading" @click="handleSubmit"&gt;
+          登录
+        &lt;/el-button&gt;
+      &lt;/el-form&gt;
+    &lt;/el-card&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f5f7fa;
+}
+
+.login-card {
+  width: 380px;
+  border-radius: 12px;
+}
+
+.login-card h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: #303133;
+}
+
+.sub {
+  margin: 0 0 20px;
+  color: #909399;
+  font-size: 13px;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 6px;
+}
+&lt;/style&gt;</code></pre>
+</div>
+
+<h3>⑤ 代码：路由与守卫</h3>
+
+<div class="path"><span class="tag">覆盖</span>frontend/src/router/index.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import { createRouter, createWebHistory } from 'vue-router'
+
+import { useAuthStore } from '../stores/auth'
+
+const routes = [
+  { path: '/', name: 'home', component: () =&gt; import('../views/HomeView.vue') },
+  {
+    path: '/login',
+    name: 'login',
+    component: () =&gt; import('../views/auth/LoginView.vue'),
+    meta: { public: true },
+  },
+  {
+    path: '/books',
+    name: 'books',
+    component: () =&gt; import('../views/BooksView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/categories',
+    name: 'categories',
+    component: () =&gt; import('../views/CategoriesView.vue'),
+    meta: { requiresAdmin: true },
+  },
+  {
+    path: '/users',
+    name: 'users',
+    component: () =&gt; import('../views/UsersView.vue'),
+    meta: { requiresAdmin: true },
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+})
+
+router.beforeEach(async (to) =&gt; {
+  const auth = useAuthStore()
+
+  if (to.meta.public) return true
+
+  if (!auth.isLoggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  // 刷新后 store 里没有 user，先用 token 换一次
+  if (!auth.user) {
+    await auth.loadUser()
+    if (!auth.isLoggedIn) {
+      return { name: 'login', query: { redirect: to.fullPath } }
+    }
+  }
+
+  if (to.meta.requiresAdmin &amp;&amp; !auth.isAdmin) {
+    return { name: 'home' }
+  }
+
+  return true
+})
+
+export default router</code></pre>
+</div>
+
+<h3>⑥ 代码：导航与退出</h3>
+
+<div class="path"><span class="tag">覆盖</span>frontend/src/App.vue</div>
+<div class="code">
+  <div class="code-head"><span class="lang">vue</span><button class="copy" data-copy>复制</button></div>
+<pre><code>&lt;script setup&gt;
+import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
+
+import { useAuthStore } from './stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+const { user, isLoggedIn, isAdmin } = storeToRefs(auth)
+
+function handleLogout() {
+  auth.logout()
+  router.push({ name: 'login' })
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;header v-if="isLoggedIn" class="topbar"&gt;
+    &lt;RouterLink class="brand" to="/"&gt;智能图书馆&lt;/RouterLink&gt;
+
+    &lt;nav&gt;
+      &lt;RouterLink to="/books"&gt;图书&lt;/RouterLink&gt;
+      &lt;RouterLink v-if="isAdmin" to="/categories"&gt;分类&lt;/RouterLink&gt;
+      &lt;RouterLink v-if="isAdmin" to="/users"&gt;用户&lt;/RouterLink&gt;
+    &lt;/nav&gt;
+
+    &lt;div class="right"&gt;
+      &lt;el-tag :type="isAdmin ? 'danger' : 'success'" size="small"&gt;
+        {{ isAdmin ? '管理员' : '读者' }}
+      &lt;/el-tag&gt;
+      &lt;span class="name"&gt;{{ user?.real_name || user?.username }}&lt;/span&gt;
+      &lt;el-button size="small" text @click="handleLogout"&gt;退出&lt;/el-button&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
+
+  &lt;RouterView /&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 56px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.brand {
+  font-weight: 700;
+  color: #409eff;
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+
+nav {
+  display: flex;
+  gap: 18px;
+}
+
+nav a {
+  color: #606266;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a.router-link-active {
+  color: #409eff;
+  font-weight: 600;
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name {
+  font-size: 13px;
+  color: #606266;
+}
+&lt;/style&gt;</code></pre>
+</div>
+
+<h3>⑦ 代码：分类页与图书页</h3>
+
+<p><span class="step">代码</span>先补两个接口封装，保持 <code class="inl">api/</code> 目录「一个资源一个文件」的规矩。</p>
+
+<div class="path"><span class="tag">新建</span>frontend/src/api/categories.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import http from './http'
+
+export async function getCategories() {
+  const { data } = await http.get('/api/v1/categories')
+  return data
+}
+
+export async function createCategory(payload) {
+  const { data } = await http.post('/api/v1/categories', payload)
+  return data
+}
+
+export async function deleteCategory(id) {
+  await http.delete(`/api/v1/categories/${id}`)
+}</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>frontend/src/api/books.js</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>import http from './http'
+
+export async function getBooks(params = {}) {
+  const { data } = await http.get('/api/v1/books', { params })
+  return data
+}
+
+export async function createBook(payload) {
+  const { data } = await http.post('/api/v1/books', payload)
+  return data
+}
+
+export async function deleteBook(id) {
+  await http.delete(`/api/v1/books/${id}`)
+}</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>frontend/src/views/CategoriesView.vue</div>
+<div class="code">
+  <div class="code-head"><span class="lang">vue</span><button class="copy" data-copy>复制</button></div>
+<pre><code>&lt;script setup&gt;
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { createCategory, deleteCategory, getCategories } from '../api/categories'
+
+const categories = ref([])
+const loading = ref(false)
+const form = reactive({ name: '', description: '' })
+
+async function load() {
+  loading.value = true
+  try {
+    categories.value = await getCategories()
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleCreate() {
+  if (!form.name.trim()) {
+    ElMessage.warning('请填写分类名称')
+    return
+  }
+
+  try {
+    await createCategory({ name: form.name.trim(), description: form.description || null })
+    ElMessage.success('分类已创建')
+    form.name = ''
+    form.description = ''
+    await load()
+  } catch (error) {
+    ElMessage.error(error.response?.data?.detail || '创建失败')
+  }
+}
+
+async function handleDelete(row) {
+  try {
+    await ElMessageBox.confirm(`确定删除分类「${row.name}」吗？`, '确认', { type: 'warning' })
+  } catch {
+    return
+  }
+
+  try {
+    await deleteCategory(row.id)
+    ElMessage.success('已删除')
+    await load()
+  } catch (error) {
+    ElMessage.error(error.response?.data?.detail || '删除失败')
+  }
+}
+
+onMounted(load)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class="page"&gt;
+    &lt;h2&gt;图书分类&lt;/h2&gt;
+
+    &lt;el-card class="mb"&gt;
+      &lt;template #header&gt;新增分类&lt;/template&gt;
+      &lt;el-form inline&gt;
+        &lt;el-form-item label="名称"&gt;
+          &lt;el-input v-model="form.name" placeholder="如：文学" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="说明"&gt;
+          &lt;el-input v-model="form.description" placeholder="可选" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-button type="primary" @click="handleCreate"&gt;创建&lt;/el-button&gt;
+      &lt;/el-form&gt;
+    &lt;/el-card&gt;
+
+    &lt;el-card&gt;
+      &lt;template #header&gt;分类列表&lt;/template&gt;
+      &lt;el-table :data="categories" v-loading="loading" border&gt;
+        &lt;el-table-column prop="id" label="ID" width="70" /&gt;
+        &lt;el-table-column prop="name" label="名称" /&gt;
+        &lt;el-table-column prop="description" label="说明" /&gt;
+        &lt;el-table-column label="操作" width="100"&gt;
+          &lt;template #default="scope"&gt;
+            &lt;el-button size="small" text type="danger" @click="handleDelete(scope.row)"&gt;删除&lt;/el-button&gt;
+          &lt;/template&gt;
+        &lt;/el-table-column&gt;
+      &lt;/el-table&gt;
+    &lt;/el-card&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.page { padding: 24px; }
+.mb { margin-bottom: 18px; }
+&lt;/style&gt;</code></pre>
+</div>
+
+<div class="path"><span class="tag">新建</span>frontend/src/views/BooksView.vue</div>
+<div class="code">
+  <div class="code-head"><span class="lang">vue</span><button class="copy" data-copy>复制</button></div>
+<pre><code>&lt;script setup&gt;
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { createBook, deleteBook, getBooks } from '../api/books'
+import { getCategories } from '../api/categories'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
+
+const books = ref([])
+const categories = ref([])
+const loading = ref(false)
+const keyword = ref('')
+
+const dialogVisible = ref(false)
+const form = reactive({
+  isbn: '',
+  title: '',
+  author: '',
+  publisher: '',
+  category_id: null,
+  description: '',
+  copy_count: 1,
+})
+
+async function load() {
+  loading.value = true
+  try {
+    books.value = await getBooks({ keyword: keyword.value || undefined })
+  } finally {
+    loading.value = false
+  }
+}
+
+function openDialog() {
+  Object.assign(form, {
+    isbn: '', title: '', author: '', publisher: '',
+    category_id: null, description: '', copy_count: 1,
+  })
+  dialogVisible.value = true
+}
+
+async function handleCreate() {
+  if (!form.isbn || !form.title || !form.author) {
+    ElMessage.warning('ISBN、书名、作者为必填')
+    return
+  }
+
+  try {
+    await createBook({ ...form, publisher: form.publisher || null })
+    ElMessage.success('图书已入库')
+    dialogVisible.value = false
+    await load()
+  } catch (error) {
+    ElMessage.error(error.response?.data?.detail || '入库失败')
+  }
+}
+
+async function handleDelete(row) {
+  try {
+    await ElMessageBox.confirm(`确定删除《${row.title}》吗？`, '确认', { type: 'warning' })
+  } catch {
+    return
+  }
+
+  try {
+    await deleteBook(row.id)
+    ElMessage.success('已删除')
+    await load()
+  } catch (error) {
+    ElMessage.error(error.response?.data?.detail || '删除失败')
+  }
+}
+
+onMounted(async () =&gt; {
+  await load()
+  categories.value = await getCategories()
+})
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div class="page"&gt;
+    &lt;div class="head"&gt;
+      &lt;h2&gt;图书管理&lt;/h2&gt;
+      &lt;div class="tools"&gt;
+        &lt;el-input v-model="keyword" placeholder="书名 / 作者 / ISBN" clearable class="search" @keyup.enter="load" /&gt;
+        &lt;el-button @click="load"&gt;搜索&lt;/el-button&gt;
+        &lt;el-button v-if="auth.isAdmin" type="primary" @click="openDialog"&gt;新增图书&lt;/el-button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;el-table :data="books" v-loading="loading" border&gt;
+      &lt;el-table-column prop="id" label="ID" width="60" /&gt;
+      &lt;el-table-column prop="title" label="书名" /&gt;
+      &lt;el-table-column prop="author" label="作者" width="120" /&gt;
+      &lt;el-table-column prop="isbn" label="ISBN" width="150" /&gt;
+      &lt;el-table-column label="库存" width="110"&gt;
+        &lt;template #default="scope"&gt;
+          &lt;el-tag :type="scope.row.available_copies &gt; 0 ? 'success' : 'info'"&gt;
+            {{ scope.row.available_copies }} / {{ scope.row.total_copies }}
+          &lt;/el-tag&gt;
+        &lt;/template&gt;
+      &lt;/el-table-column&gt;
+      &lt;el-table-column v-if="auth.isAdmin" label="操作" width="90"&gt;
+        &lt;template #default="scope"&gt;
+          &lt;el-button size="small" text type="danger" @click="handleDelete(scope.row)"&gt;删除&lt;/el-button&gt;
+        &lt;/template&gt;
+      &lt;/el-table-column&gt;
+    &lt;/el-table&gt;
+
+    &lt;el-dialog v-model="dialogVisible" title="新增图书" width="480px"&gt;
+      &lt;el-form :model="form" label-width="80px"&gt;
+        &lt;el-form-item label="ISBN"&gt;
+          &lt;el-input v-model="form.isbn" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="书名"&gt;
+          &lt;el-input v-model="form.title" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="作者"&gt;
+          &lt;el-input v-model="form.author" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="出版社"&gt;
+          &lt;el-input v-model="form.publisher" /&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="分类"&gt;
+          &lt;el-select v-model="form.category_id" clearable placeholder="可选"&gt;
+            &lt;el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id" /&gt;
+          &lt;/el-select&gt;
+        &lt;/el-form-item&gt;
+        &lt;el-form-item label="副本数"&gt;
+          &lt;el-input-number v-model="form.copy_count" :min="1" :max="50" /&gt;
+        &lt;/el-form-item&gt;
+      &lt;/el-form&gt;
+
+      &lt;template #footer&gt;
+        &lt;el-button @click="dialogVisible = false"&gt;取消&lt;/el-button&gt;
+        &lt;el-button type="primary" @click="handleCreate"&gt;确定&lt;/el-button&gt;
+      &lt;/template&gt;
+    &lt;/el-dialog&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.page { padding: 24px; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.head h2 { margin: 0; font-size: 20px; }
+.tools { display: flex; gap: 10px; }
+.search { width: 240px; }
+&lt;/style&gt;</code></pre>
+</div>
+
+<p><span class="step">代码</span>最后给 <code class="inl">UsersView.vue</code> 补上密码字段（后端 <code class="inl">UserCreate</code> 已经要求 <code class="inl">password</code>，不传就是 422）。</p>
+
+<div class="path"><span class="tag">修改</span>frontend/src/views/UsersView.vue（表单对象 + 一个 el-form-item）</div>
+<div class="code">
+  <div class="code-head"><span class="lang">javascript</span><button class="copy" data-copy>复制</button></div>
+<pre><code>// 1) form 里加 password 字段
+const form = ref({
+  username: '',
+  password: '',
+  real_name: '',
+  email: '',
+  phone: '',
+  role: 'reader',
+})
+
+// 2) 校验里加一条
+if (!form.value.username || !form.value.real_name || !form.value.password) {
+  ElMessage.warning('请填写用户名、真实姓名和初始密码')
+  return
+}
+
+// 3) 提交成功后重置表单时也带上 password: ''</code></pre>
+</div>
+
+<div class="code">
+  <div class="code-head"><span class="lang">vue</span><button class="copy" data-copy>复制</button></div>
+<pre><code>&lt;el-form-item label="初始密码"&gt;
+  &lt;el-input v-model="form.password" type="password" show-password placeholder="至少 6 位" /&gt;
+&lt;/el-form-item&gt;</code></pre>
+</div>
+
+<h3>⑧ 运行测试</h3>
+
+<div class="path"><span class="tag">终端</span>两个窗口分别起后端和前端</div>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code># 窗口 1
+cd D:\Projects\smart-library-agent\backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# 窗口 2
+cd D:\Projects\smart-library-agent\frontend
+npm run dev</code></pre>
+</div>
+
+<table>
+  <tr><th>操作</th><th>预期</th></tr>
+  <tr><td>直接访问 <code class="inl">http://localhost:5173/</code></td><td>跳转到 <code class="inl">/login</code>，地址栏带 <code class="inl">?redirect=/</code></td></tr>
+  <tr><td>用 reader1 / 123456 登录</td><td>进首页，右上角显示「读者」，导航里<strong>没有</strong>分类、用户</td></tr>
+  <tr><td>手动敲 <code class="inl">/users</code></td><td>被守卫弹回 <code class="inl">/</code></td></tr>
+  <tr><td>按 F5 刷新</td><td>仍是登录态（token 在 localStorage）</td></tr>
+  <tr><td>点「图书」</td><td>看到列表，可搜索；没有「新增图书」按钮</td></tr>
+  <tr><td>退出后换 mienie（admin）登录</td><td>导航出现分类、用户；图书页出现新增按钮</td></tr>
+  <tr><td>admin 新增一本书，副本数 3</td><td>列表出现一行，库存显示 <code class="inl">3 / 3</code>（绿标签）</td></tr>
+  <tr><td>F12 → Network 随便点一个请求</td><td>Request Headers 里有 <code class="inl">Authorization: Bearer eyJ...</code></td></tr>
+  <tr><td>手动把 localStorage 里的 token 改乱，再点导航</td><td>401 → 自动清 token → 回登录页（不会卡死）</td></tr>
+</table>
+
+<h4>排查表</h4>
+<table>
+  <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+  <tr><td>登录报 422 <code class="inl">field required</code></td><td>把账号密码用 JSON 发了</td><td>必须 <code class="inl">URLSearchParams</code> + form-urlencoded</td></tr>
+  <tr><td>登录成功但立刻被踢回</td><td><code class="inl">/auth/me</code> 401（token 没带上）</td><td>检查请求拦截器是否在 <code class="inl">create</code> 之后、且读的是同一个键名</td></tr>
+  <tr><td>刷新后掉登录</td><td>token 没落 localStorage，或键名不一致</td><td>统一 <code class="inl">smart_library_token</code></td></tr>
+  <tr><td><code class="inl">getActivePinia() was called but there was no active Pinia</code></td><td>守卫里比 <code class="inl">app.use(pinia)</code> 更早调用 store</td><td><code class="inl">main.js</code> 里保持先 <code class="inl">use(createPinia())</code> 再 <code class="inl">use(router)</code></td></tr>
+  <tr><td>页面空白、控制台 <code class="inl">Failed to resolve component</code></td><td>路由里 <code class="inl">import()</code> 路径写错，或文件名大小写不符</td><td>Windows 不区分大小写、Linux 部署会挂，统一用实际文件名</td></tr>
+  <tr><td>CORS 报错</td><td>后端 <code class="inl">origins</code> 没包含 5173</td><td><code class="inl">app/main.py</code> 里已有 localhost 与 127.0.0.1 两种</td></tr>
+</table>
+
+<h4>提交</h4>
+<div class="code">
+  <div class="code-head"><span class="lang">powershell</span><button class="copy" data-copy>复制</button></div>
+<pre><code>cd D:\Projects\smart-library-agent
+git add frontend/src
+git commit -m "feat: 登录页、鉴权拦截器、路由守卫与图书管理页面"</code></pre>
+</div>
+
+<h2 id="accept">99 · 验收清单与自测题</h2>
+
+<h3>阶段验收清单</h3>
+<table>
+  <tr><th style="width:8%">✓</th><th>验收项</th><th>怎么验</th></tr>
+  <tr><td>☐</td><td>注册后密码是 argon2 哈希</td><td><code class="inl">SELECT LEFT(password_hash,10) FROM users</code> → <code class="inl">$argon2id$</code></td></tr>
+  <tr><td>☐</td><td>登录返回 JWT</td><td>Swagger login → 200 + access_token</td></tr>
+  <tr><td>☐</td><td>无 token 访问受保护接口 401</td><td>curl 不带 Authorization</td></tr>
+  <tr><td>☐</td><td>读者访问管理员接口 403</td><td>reader1 调 <code class="inl">/users</code></td></tr>
+  <tr><td>☐</td><td>读者只能看自己</td><td><code class="inl">/users/{别人的id}</code> → 403</td></tr>
+  <tr><td>☐</td><td>分类 CRUD + 重名 409</td><td>Swagger</td></tr>
+  <tr><td>☐</td><td>图书 CRUD + 库存聚合正确</td><td>改副本状态后看 <code class="inl">available_copies</code></td></tr>
+  <tr><td>☐</td><td>借出中的书不能删</td><td>手动置 borrowed 后 DELETE → 409</td></tr>
+  <tr><td>☐</td><td>前端未登录被拦、刷新不掉线、退出彻底</td><td>浏览器手工走一遍</td></tr>
+  <tr><td>☐</td><td>前端按钮按角色显隐</td><td>reader 看不到「新增图书」</td></tr>
+</table>
+
+<h3>这阶段该能答上来的 10 个问题</h3>
+<ol>
+  <li>为什么密码用 argon2 而不是 <code class="inl">sha256</code>？盐解决的是什么问题？</li>
+  <li>JWT 三段分别是什么？为什么 payload 里不能放密码？</li>
+  <li>JWT 能防篡改，能不能防偷看？为什么？</li>
+  <li>401 和 403 的区别，各举一个你代码里的例子。</li>
+  <li>为什么登录接口用 form-urlencoded 而不是 JSON？</li>
+  <li><code class="inl">get_current_user</code> 的依赖链是怎么串起来的？<code class="inl">Depends</code> 什么时候执行？</li>
+  <li>为什么角色要从数据库查，而不是从 token 里读？</li>
+  <li>为什么 <code class="inl">/users/me</code> 必须写在 <code class="inl">/users/{user_id}</code> 前面？</li>
+  <li>书目和副本为什么分两张表？不分会出什么问题？</li>
+  <li>库存为什么用 <code class="inl">COUNT</code> 算，而不是存一个数字字段？</li>
+</ol>
+
+<div class="info box">
+  <span class="h">下一站：阶段 4</span>
+  借书 / 还书。那才是这个系统的业务核心：两阶段执行、事务里重新校验副本状态、并发不能超卖。阶段 3 的 <code class="inl">get_current_user</code> 和 <code class="inl">book_copies</code> 就是它的地基。
+</div>
+
+<hr>
+<p class="lead">遇到报错把完整堆栈贴给我（终端里从 <code class="inl">Traceback</code> 那行开始往后 15 行，或浏览器 F12 Console 的红色部分）。不要只发最后一句，上下文决定判断。</p>
+
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var pre = btn.closest('.code').querySelector('pre');
+      var text = pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

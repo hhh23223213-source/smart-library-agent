@@ -1,85 +1,84 @@
-<!-- <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
-</script> -->
+<script setup>
+import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
+
+import { useAuthStore } from './stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+const { user, isLoggedIn, isAdmin } = storeToRefs(auth)
+
+function handleLogout() {
+  auth.logout()
+  router.push({ name: 'login' })
+}
+</script>
 
 <template>
-  <!-- <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <header v-if="isLoggedIn" class="topbar">
+    <RouterLink class="brand" to="/">智能图书馆</RouterLink>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+    <nav>
+      <RouterLink to="/books">图书</RouterLink>
+      <RouterLink v-if="isAdmin" to="/categories">分类</RouterLink>
+      <RouterLink v-if="isAdmin" to="/users">用户</RouterLink>
+    </nav>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
+    <div class="right">
+      <el-tag :type="isAdmin ? 'danger' : 'success'" size="small">
+        {{ isAdmin ? '管理员' : '读者' }}
+      </el-tag>
+      <span class="name">{{ user?.real_name || user?.username }}</span>
+      <el-button size="small" text @click="handleLogout">退出</el-button>
     </div>
-  </header> -->
+  </header>
 
   <RouterView />
 </template>
-<!-- 
+
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 56px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7ed;
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.brand {
+  font-weight: 700;
+  color: #409eff;
+  text-decoration: none;
+  letter-spacing: 1px;
 }
 
 nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+  display: flex;
+  gap: 18px;
 }
 
 nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+  color: #606266;
+  text-decoration: none;
+  font-size: 14px;
 }
 
-nav a:first-of-type {
-  border: 0;
+nav a.router-link-active {
+  color: #409eff;
+  font-weight: 600;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-</style> -->
+
+.name {
+  font-size: 13px;
+  color: #606266;
+}
+</style>

@@ -49,6 +49,12 @@ class User(Base):
         nullable=True,
     )
 
+    #哈希密码
+    password_hash:Mapped[str]=mapped_column(
+        String(255),
+        nullable=False,
+    )
+
     # 用户角色：reader / admin
     role: Mapped[str] = mapped_column(
         String(20),
@@ -69,3 +75,4 @@ class User(Base):
         server_default=func.now(),
         nullable=False,
     )
+

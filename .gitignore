@@ -1,4 +1,4 @@
-@'
+
 # Python
 __pycache__/
 *.py[cod]
@@ -24,4 +24,7 @@ uploads/
 
 # Logs
 *.log
-'@ | Set-Content .gitignore -Encoding utf8
+
+.workbuddy
+
+智能图书馆毕设综合设计与实施计划_人脸识别改版.doc

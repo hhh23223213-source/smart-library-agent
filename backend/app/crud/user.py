@@ -3,12 +3,15 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.models import User
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate,UserRegister
+from app.core.security import hash_password
 
 
-def create_user(db: Session, user_in: UserCreate):
-    """创建用户"""
-    user = User(**user_in.model_dump())
+def create_user(db: Session, user_in: UserCreate | UserRegister):
+    """创建用户：明文密码只在这里出现一次，随后被 argon2 哈希替代。"""
+    data = user_in.model_dump(exclude={"password"})
+    user = User(**data, password_hash=hash_password(user_in.password))
+
     db.add(user)
 
     try:
