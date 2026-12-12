@@ -52,3 +52,28 @@ def borrow_book(db: Session, user_id: int, book_id: int) -> BorrowRecord | None:
     db.commit()                # 借阅记录 + 副本状态 一起提交
     db.refresh(borrow)
     return borrow
+
+
+def get_borrow(db: Session, borrow_id: int) -> BorrowRecord | None:
+    return db.get(BorrowRecord, borrow_id)
+
+
+def return_book(db: Session, borrow: BorrowRecord) -> BorrowRecord:
+    """还书：副本改回 available，记录写 return_date。"""
+    copy = db.get(BookCopy, borrow.book_copy_id)
+    copy.status = "available"
+    borrow.return_date = datetime.now()
+    borrow.status = "returned"
+    db.commit()
+    db.refresh(borrow)
+    return borrow
+
+
+def renew_book(db: Session, borrow: BorrowRecord) -> BorrowRecord:
+    """续借：due_date 延长一个周期，续借次数 +1。"""
+    borrow.due_date = borrow.due_date + timedelta(days=BORROW_DAYS)
+    borrow.renew_count += 1
+    db.commit()
+    db.refresh(borrow)
+    return borrow
+

@@ -29,3 +29,38 @@ def create_borrow(
         raise HTTPException(status_code=409, detail="该书暂无可借副本")
 
     return borrow
+
+
+@router.post("/{borrow_id}/return", response_model=BorrowRead)
+def return_borrow(
+    borrow_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    borrow = borrow_crud.get_borrow(db, borrow_id)
+    if borrow is None:
+        raise HTTPException(status_code=404, detail="借阅记录不存在")
+    if borrow.user_id != current_user.id and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="无权操作他人借阅记录")
+    if borrow.status == "returned":
+        raise HTTPException(status_code=409, detail="该记录已归还")
+    return borrow_crud.return_book(db, borrow)
+
+
+@router.post("/{borrow_id}/renew", response_model=BorrowRead)
+def renew_borrow(
+    borrow_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    borrow = borrow_crud.get_borrow(db, borrow_id)
+    if borrow is None:
+        raise HTTPException(status_code=404, detail="借阅记录不存在")
+    if borrow.user_id != current_user.id and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="无权操作他人借阅记录")
+    if borrow.status == "returned":
+        raise HTTPException(status_code=409, detail="该记录已归还，不能续借")
+    if borrow.renew_count >= borrow_crud.MAX_RENEW_COUNT:
+        raise HTTPException(status_code=400, detail="已达续借上限")
+    return borrow_crud.renew_book(db, borrow)
+
