@@ -25,6 +25,7 @@ uploads/
 # Logs
 *.log
 
-.workbuddy
-
-智能图书馆毕设综合设计与实施计划_人脸识别改版.doc
+.workbuddy/
+.taste-skill/
+docs/
+智能图书馆毕设综合设计与实施计划.docx
