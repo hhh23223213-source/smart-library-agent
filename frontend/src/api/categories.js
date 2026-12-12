@@ -10,6 +10,11 @@ export async function createCategory(payload) {
     return data
 }
 
+export async function updateCategory(id, payload) {
+    const { data } = await http.patch(`/api/v1/categories/${id}`, payload)
+    return data
+}
+
 export async function deleteCategory(id) {
     await http.delete(`/api/v1/categories/${id}`)
 }
