@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes import users,auth,categories,books
+from app.api.routes import users,auth,categories,books,borrows
 
 
 app=FastAPI(
@@ -27,6 +27,7 @@ app.include_router(users.router,prefix="/api/v1")
 app.include_router(auth.router,prefix="/api/v1")
 app.include_router(categories.router, prefix="/api/v1")
 app.include_router(books.router,prefix="/api/v1")
+app.include_router(borrows.router, prefix="/api/v1")
 
 @app.get("/")
 def root():

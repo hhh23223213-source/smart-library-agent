@@ -19,7 +19,7 @@ class Book(Base):
     publisher: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     category_id: Mapped[int | None] = mapped_column(
-        ForeignKey("categories.id", ondelete="RESTRICT"),
+        ForeignKey("categories.id", ondelete="RESTRICT"),   #级联删除
         nullable=True,
         index=True,
     )

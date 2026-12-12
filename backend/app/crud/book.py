@@ -7,7 +7,7 @@ from app.schemas.book import BookCreate, BookListItem, BookUpdate
 
 def create_book(db: Session, data: BookCreate) -> Book:
     """建书目，同时按 copy_count 生成实体副本（条码 = ISBN + 序号）。"""
-    book = Book(**data.model_dump(exclude={"copy_count"}))
+    book = Book(**data.model_dump(exclude={"copy_count"}))  #pydantic校验入参，数据库五copy_count需要排除
     db.add(book)
     db.flush()  # 拿到 book.id，但还没提交事务
 
@@ -55,7 +55,7 @@ def search_books(
         stmt = stmt.where(Book.category_id == category_id)
 
     if only_available:
-        # 用 HAVING 过滤聚合结果，不能放到 Python 里过滤，那会破坏分页
+        # 用 HAVING 过滤聚合结果，执行group_by和聚合函数后运行，where不能使用聚合函数
         stmt = stmt.having(available > 0)
 
     rows = db.execute(stmt.offset(skip).limit(limit)).all()
@@ -79,11 +79,10 @@ def get_book_by_isbn(db: Session, isbn: str) -> Book | None:
 
 
 def get_copies(db: Session, book_id: int) -> list[BookCopy]:
-    return list(
-        db.scalars(
+    return db.scalars(
             select(BookCopy).where(BookCopy.book_id == book_id).order_by(BookCopy.id)
         ).all()
-    )
+    
 
 
 def count_borrowed_copies(db: Session, book_id: int) -> int:
