@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.crud.user import create_user, get_user_by_username
+from app.crud import activity as activity_crud
 from app.db.session import get_db
 from app.schemas.user import UserRead, UserRegister
 
@@ -48,6 +49,7 @@ def login(
     if not user.is_active:
         raise HTTPException(status_code=403, detail="账号已被禁用")
 
+    activity_crud.log_activity(db,user.id,"login")  #登录日志
     return Token(
         access_token=create_access_token(user.id),
         expires_in=settings.JWT_EXPIRE_MINUTES,

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_admin
 from app.crud import book as book_crud
 from app.crud import category as category_crud
+from app.crud import activity as activity_crud
 from app.db.session import get_db
 from app.models import User
 from app.schemas.book import (
@@ -27,6 +28,7 @@ def list_books(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
+    activity_crud.log_activity(db,None,"search",keyword)
     """书目检索：搜索 + 分类筛选 + 库存过滤 + 分页，一次查完。"""
     return book_crud.search_books(
         db,

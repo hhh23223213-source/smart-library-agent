@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_admin, get_current_user
 from app.crud import book as book_crud
 from app.crud import borrow as borrow_crud
+from app.crud import activity as activity_crud
 from app.db.session import get_db
 from app.models import User
-from app.schemas.borrow import BorrowCreate, BorrowRead
+from app.schemas.borrow import BorrowCreate, BorrowRead,BorrowListItem
 
 router = APIRouter(prefix="/borrow-records", tags=["借阅管理"])
 
@@ -28,6 +29,7 @@ def create_borrow(
     if borrow is None:
         raise HTTPException(status_code=409, detail="该书暂无可借副本")
 
+    activity_crud.log_activity(db, current_user.id, "borrow", f"借阅 book_id={data.book_id}")
     return borrow
 
 
@@ -44,6 +46,8 @@ def return_borrow(
         raise HTTPException(status_code=403, detail="无权操作他人借阅记录")
     if borrow.status == "returned":
         raise HTTPException(status_code=409, detail="该记录已归还")
+
+    activity_crud.log_activity(db, current_user.id, "return", f"归还 borrow_id={borrow_id}")
     return borrow_crud.return_book(db, borrow)
 
 
@@ -64,3 +68,20 @@ def renew_borrow(
         raise HTTPException(status_code=400, detail="已达续借上限")
     return borrow_crud.renew_book(db, borrow)
 
+
+@router.get("/me", response_model=list[BorrowListItem])
+def my_borrows(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """读者查看自己的借阅记录（数据隔离：只按当前用户过滤）"""
+    return borrow_crud.list_borrows(db, user_id=current_user.id)
+
+
+@router.get("", response_model=list[BorrowListItem])
+def all_borrows(
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    """管理员查看全部借阅记录"""
+    return borrow_crud.list_borrows(db)

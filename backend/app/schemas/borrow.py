@@ -19,3 +19,10 @@ class BorrowRead(BaseModel):
     renew_count: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class BorrowListItem(BorrowRead):
+    """列表比详情多三列联表查出的展示字段"""
+    book_title: str | None = None
+    barcode: str | None = None
+    username: str | None = None

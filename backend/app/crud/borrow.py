@@ -1,9 +1,8 @@
 from datetime import datetime, timedelta
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-
-from app.models import BookCopy, BorrowRecord
+from app.models import Book, BookCopy, BorrowRecord, User
+from app.schemas.borrow import BorrowListItem
 
 BORROW_DAYS = 30          # 借阅期限 30 天
 MAX_ACTIVE_BORROWS = 5    # 每人最多同时借 5 本
@@ -76,4 +75,31 @@ def renew_book(db: Session, borrow: BorrowRecord) -> BorrowRecord:
     db.commit()
     db.refresh(borrow)
     return borrow
+
+
+def list_borrows(
+    db: Session,
+    user_id: int | None = None,   # 传了就是"只看某人"，不传就是"全部"
+    skip: int = 0,
+    limit: int = 20,
+) -> list:
+    stmt = (
+        select(BorrowRecord, Book.title, BookCopy.barcode, User.username)
+        .join(BookCopy, BorrowRecord.book_copy_id == BookCopy.id)
+        .join(Book, BookCopy.book_id == Book.id)
+        .join(User, BorrowRecord.user_id == User.id)
+        .order_by(BorrowRecord.id.desc())
+    )
+    if user_id is not None:
+        stmt = stmt.where(BorrowRecord.user_id == user_id)
+
+    rows = db.execute(stmt.offset(skip).limit(limit)).all()
+    items = []
+    for borrow, title, barcode, username in rows:
+        item = BorrowListItem.model_validate(borrow)
+        item.book_title = title
+        item.barcode = barcode
+        item.username = username
+        items.append(item)
+    return items
 
