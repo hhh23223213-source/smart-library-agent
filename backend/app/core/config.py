@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60
 
+    # 人脸识别配置
+    FACE_MATCH_THRESHOLD: float = 0.45     # 0.40,98.9% ; 0.45,100.0% ; 0.50,100.0%
+    FACE_MAX_SAMPLES: int = 10             # 每人最多样本数
+    FACE_MAX_IMAGE_BYTES: int = 5 * 1024 * 1024   # 上传上限 5MB
+
+
 
     model_config = SettingsConfigDict(
         env_file=".env",
